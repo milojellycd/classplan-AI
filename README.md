@@ -1,6 +1,6 @@
 # ClassPlan AI · 周课表海报生成 Skill
 
-一个开箱即用的 **Cursor Agent Skill**：用一句话生成精美的「周课表海报」（团课 / 健身课程表），输出为单文件 HTML，内置 **8 套配色**，支持**一键导出 PNG**。
+一个开箱即用的**通用 AI Skill**（标准 `SKILL.md` 格式，兼容 Claude、Cursor、Codex 等支持 Skill 的 AI 平台）：用一句话生成精美的「周课表海报」（团课 / 健身课程表），输出为单文件 HTML，内置 **8 套配色**，支持**一键导出 PNG**。
 
 ![preview](assets/preview-candy.png)
 
@@ -18,35 +18,38 @@
 |---|---|
 | ![peach](assets/preview-peach.png) | ![ocean](assets/preview-ocean.png) |
 
-## 🚀 安装（作为 Cursor Skill）
+## 🚀 安装（通用 Skill，适配各 AI 平台）
 
-把本仓库放进 Cursor 的个人 skills 目录即可：
+本仓库是标准 `SKILL.md` 格式，把它放进你所用 AI 工具的个人 skills 目录即可。把 `<skills-dir>` 替换成对应平台的目录：
 
 ```bash
-git clone https://github.com/<your-name>/classplan-AI.git ~/.cursor/skills/classplan-ai
+# Claude / Claude Code： ~/.claude/skills
+# Cursor：              ~/.cursor/skills
+# Codex：               ~/.codex/skills
+git clone https://github.com/<your-name>/classplan-AI.git "<skills-dir>/classplan-ai"
 ```
 
-或克隆到任意位置后软链接：
+或克隆到任意位置后软链接到对应目录：
 
 ```bash
 git clone https://github.com/<your-name>/classplan-AI.git
-ln -s "$(pwd)/classplan-AI" ~/.cursor/skills/classplan-ai
+ln -s "$(pwd)/classplan-AI" "<skills-dir>/classplan-ai"
 ```
 
-重启 Cursor 后，skill 即可被识别。
+重启（或重新加载）你的 AI 工具后，skill 即可被识别。
 
 ## 💬 使用
 
-在 Cursor 中直接用自然语言描述你的课程，例如：
+在任意支持 Skill 的 AI 工具中，直接用自然语言描述你的课程即可，例如：
 
 ```
-/classplan-ai 用 HTML 帮我做一张本周课表，下面是课程信息：
+帮我用 HTML 做一张本周课表（用 classplan-ai skill），下面是课程信息：
 周二 06.02 20:20-21:05 燃动蹦床 第五大道亚运村图书大厦精品馆
 周六 06.06 12:10-12:55 燃动蹦床 望京梦秀广场店
 ...
 ```
 
-Agent 会基于 `templates/schedule.html` 模板，把课程填入网格、套用配色，生成可直接预览/导出的课表海报。
+AI 会基于 `templates/schedule.html` 模板，把课程填入网格、套用配色，生成可直接预览/导出的课表海报。
 
 ## 📂 目录结构
 
