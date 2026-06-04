@@ -45,7 +45,7 @@ Assign a class to the band where it spends **more time**, NOT by start time alon
 8 built-in themes, switched via `data-theme` on `.poster` plus CSS-variable overrides:
 `活力撞色`(candy, light) · `蜜桃`(peach) · `清新薄荷`(mint) · `樱粉`(sakura, pink bg) · `马卡龙`(pastel) · `深海蓝`(ocean, blue bg) · `暗夜霓虹`(neon, dark) · `果汁渐变`(juicy, gradient).
 - Keep palettes bright and tasteful — avoid greasy / over-saturated / gloomy-grey colors.
-- Within a theme, keep **all card text the same color** (all white, or all dark) for consistency; never mix.
+- **Class-card text is always white** (`--*-ink: #fff`) in every theme — white reads cleanest and most consistent. So choose card background colors (`--jump/--chest/--core` and their `-d` ends) **saturated/deep enough that white stays readable** (avoid pale tints behind white text). Header/period/stat text uses the adaptive `--ink`/`--sub` tokens against the poster background and stays readable on its own.
 
 ## Export
 Uses `html2canvas` (CDN). Two buttons with **distinct colors** (not both blue):
