@@ -41,6 +41,16 @@ Assign a class to the band where it spends **more time**, NOT by start time alon
 - Left: round avatar (dumbbell SVG) + title + date badge (e.g. `6.1 - 6.7`) + an English subtitle.
 - Right: three stat cards — total `节课`, distinct `门店` (locations), distinct `课程` (class types).
 
+## Holiday detection (周末 / 节假日样式)
+
+The template automatically applies weekend styling to **legal holidays** that fall on weekdays. How it works:
+
+- Each column header (`<div class="cell col-head">`) carries a `data-date="YYYY-MM-DD"` attribute with that day's actual date.
+- On page load, JS checks each date: if it's a **weekend** (Sat/Sun) **or** a **legal holiday** (法定节假日), the column gets the `weekend` class — both the header and all slot cells in that column.
+- The holiday lookup table lives in the script as `HOLIDAYS_YYYY` objects (currently covers 2026). **Extend with new years** as needed using the official Chinese State Council holiday schedule.
+
+**When generating a new schedule**: always set `data-date="YYYY-MM-DD"` on all 7 column headers. The JS handles the rest — no need to manually add `weekend` class to holiday weekdays.
+
 ## Color themes
 8 built-in themes, switched via `data-theme` on `.poster` plus CSS-variable overrides:
 `活力撞色`(candy, light) · `蜜桃`(peach) · `清新薄荷`(mint) · `樱粉`(sakura, pink bg) · `马卡龙`(pastel) · `深海蓝`(ocean, blue bg) · `暗夜霓虹`(neon, dark) · `果汁渐变`(juicy, gradient).
