@@ -1,74 +1,74 @@
 ---
 name: classplan-ai
-description: Generate a polished weekly group-class schedule poster as a single self-contained HTML file (团课/健身周课表). Lays out classes on a 周一~周日 × 上午/中午/晚上 grid with per-period row slots, relative-time ordering, 8 switchable color themes, and one-click PNG export. Use when the user wants to make, draw, or design a 课表 / 周课表 / class schedule / timetable poster / 团课课表 / fitness schedule image.
+description: 生成精美的周课表海报，输出为单文件 HTML（团课/健身周课表）。以 周一~周日 × 上午/中午/晚上 网格布局，支持按课时段分行、相对时间排序、8 套可切换配色主题、一键导出 PNG。当用户想要制作、绘制或设计课表 / 周课表 / 团课课表 / 健身课程表图片时使用。
 ---
 
 # ClassPlan AI · 周课表海报生成
 
-Generates a weekly class-schedule poster (single HTML) that is ready to screenshot or export as PNG. Start from `templates/schedule.html` — it is a complete, working reference with all layout rules, 8 themes, and export wired up. Edit its grid cells with the user's classes; reuse the CSS as-is.
+生成一张周课表海报（单文件 HTML），可直接截图或导出为 PNG。以 `templates/schedule.html` 为起点——它是完整的可运行参考，包含所有布局规则、8 套主题和导出功能。只需将其网格单元格替换为用户自己的课程，CSS 无需修改。
 
-## Workflow
+## 工作流程
 
-1. Collect the class data (see **Data model**).
-2. Assign each class to a period band and a row slot (see **Layout rules**).
-3. Copy `templates/schedule.html`, then replace the grid cells with the user's classes. Update header title, date range, and the 3 stat numbers (节课 / 门店 / 课程).
-4. Open in a browser to verify; switch themes; click **导出** to download a PNG.
+1. 收集课程数据（见 **数据模型**）。
+2. 将每个课程分配到对应时段和行槽（见 **布局规则**）。
+3. 复制 `templates/schedule.html`，将网格单元格替换为用户课程。更新标题、日期范围和 3 个统计数字（节课 / 门店 / 课程）。
+4. 在浏览器中打开验证；切换主题；点击 **导出** 下载 PNG。
 
-## Data model
+## 数据模型
 
-Each class has: `星期`(周一~周日) · `日期` · `开始-结束时间` · `课程类型` · `门店名称`.
-Map each distinct `课程类型` to one of three color slots (`jump` / `chest` / `core`); keep one type → one hue across all themes. Add a legend.
+每节课包含：`星期`(周一~周日) · `日期` · `开始-结束时间` · `课程类型` · `门店名称`。
+将每种 `课程类型` 映射到三个颜色槽之一（`jump` / `chest` / `core`），同一类型在所有主题中保持相同色调。添加图例。
 
-## Layout rules (IMPORTANT — this is the core logic)
+## 布局规则（核心逻辑）
 
-### Grid
-- Columns: a time-period label column + 周一…周日 (7 day columns).
-- Period bands (stacked rows): **上午 / 中午 / 晚上**.
-- Default rows per band, shown even when empty: 上午 = 1, 中午 = 1, 晚上 = 2.
+### 网格结构
+- 列：时间段标签列 + 周一…周日（7 天列）。
+- 时段带（堆叠行）：**上午 / 中午 / 晚上**。
+- 各时段默认行数（即使为空也显示）：上午 = 1 行，中午 = 1 行，晚上 = 2 行。
 
-### Cross-period assignment (which band a class belongs to)
-Assign a class to the band where it spends **more time**, NOT by start time alone.
-- Boundaries: 上午 → up to 12:00, 中午 → 12:00–14:00, 晚上 → 18:00 onward.
-- Example: `11:40–12:25` spends 20 min in 上午 vs 25 min in 中午 → goes to **中午**.
+### 跨时段分配（课程归属哪个时段）
+按课程在哪个时段 **花费更多时间** 来分配，而非仅看开始时间。
+- 分界线：上午 → 12:00 之前，中午 → 12:00–14:00，晚上 → 18:00 之后。
+- 示例：`11:40–12:25` 在上午 20 分钟 vs 中午 25 分钟 → 归入 **中午**。
 
-### Rows within a band ("有多余的课才加行" — only add a row when needed)
-- A band's row count = the **max number of classes any single day has** in that band. (e.g. if one day has 2 evening classes, 晚上 = 2 rows; if some day later has 3, it becomes 3.)
-- Place each class into a row by **relative time order**: earlier → upper row, later → lower row.
-- A single later class goes into the **lower row** (leave the upper row empty for that day) to convey it starts later. Do **not** pixel-align to a timeline, and do **not** add an extra empty row beyond what's needed (avoids large blank areas).
-- One class = one cell. Multiple classes on the same day stack vertically into separate row cells. All cards are **equal height**.
+### 时段内分行（"有多余的课才加行"）
+- 某时段的行数 = 该时段内 **单日最多课程数**。（如某天有 2 节晚上课，晚上 = 2 行；之后某天有 3 节则变为 3 行。）
+- 按 **相对时间顺序** 放入行：较早 → 上行，较晚 → 下行。
+- 单独一节较晚的课放入 **下行**（该天上行留空），以体现开始时间较晚。**不要** 按时间线像素对齐，**不要** 添加多余的空白行（避免大面积空白）。
+- 一节课 = 个单元格。同一天多节课垂直堆叠到不同行单元格。所有卡片 **等高**。
 
-## Header & stats
-- Left: round avatar (dumbbell SVG) + title + date badge (e.g. `6.1 - 6.7`) + an English subtitle.
-- Right: three stat cards — total `节课`, distinct `门店` (locations), distinct `课程` (class types).
+## 标题与统计
+- 左侧：圆形头像（哑铃 SVG）+ 标题 + 日期标签（如 `6.1 - 6.7`）+ 英文副标题。
+- 右侧：三个统计卡片——总 `节课`、不重复 `门店` 数、不重复 `课程` 类型数。
 
-## Holiday detection (周末 / 节假日样式)
+## 节假日检测（周末 / 节假日样式）
 
-The template automatically applies weekend styling to **legal holidays** that fall on weekdays. How it works:
+模板会自动将 **法定节假日** 所在列（即使是工作日）应用周末样式。工作原理：
 
-- Each column header (`<div class="cell col-head">`) carries a `data-date="YYYY-MM-DD"` attribute with that day's actual date.
-- On page load, JS checks each date: if it's a **weekend** (Sat/Sun) **or** a **legal holiday** (法定节假日), the column gets the `weekend` class — both the header and all slot cells in that column.
-- The holiday lookup table lives in the script as `HOLIDAYS_YYYY` objects (currently covers 2026). **Extend with new years** as needed using the official Chinese State Council holiday schedule.
+- 每个列头（`<div class="cell col-head">`）携带 `data-date="YYYY-MM-DD"` 属性，标注该天的实际日期。
+- 页面加载时，JS 检查每个日期：如果是 **周末**（周六/周日）**或** **法定节假日**，该列加上 `weekend` 类——包括列头和该列所有时段单元格。
+- 节假日查询表在脚本中以 `HOLIDAYS_YYYY` 对象存在（当前覆盖 2026 年）。按需 **追加新年份**，参考国务院发布的官方节假日安排。
 
-**When generating a new schedule**: always set `data-date="YYYY-MM-DD"` on all 7 column headers. The JS handles the rest — no need to manually add `weekend` class to holiday weekdays.
+**生成新课表时**：务必在全部 7 个列头上设置 `data-date="YYYY-MM-DD"`，其余由 JS 自动处理——无需手动为节假日工作日添加 `weekend` 类。
 
-## Color themes
-8 built-in themes, switched via `data-theme` on `.poster` plus CSS-variable overrides:
-`活力撞色`(candy, light) · `蜜桃`(peach) · `清新薄荷`(mint) · `樱粉`(sakura, pink bg) · `马卡龙`(pastel) · `深海蓝`(ocean, blue bg) · `暗夜霓虹`(neon, dark) · `果汁渐变`(juicy, gradient).
-- Keep palettes bright and tasteful — avoid greasy / over-saturated / gloomy-grey colors.
-- **Class-card text is always white** (`--*-ink: #fff`) in every theme — white reads cleanest and most consistent. So choose card background colors (`--jump/--chest/--core` and their `-d` ends) **saturated/deep enough that white stays readable** (avoid pale tints behind white text). Header/period/stat text uses the adaptive `--ink`/`--sub` tokens against the poster background and stays readable on its own.
+## 配色主题
+8 套内置主题，通过 `.poster` 上的 `data-theme` 属性切换，配合 CSS 变量覆盖：
+`活力撞色`(candy, 浅色) · `蜜桃`(peach) · `清新薄荷`(mint) · `樱粉`(sakura, 粉色背景) · `马卡龙`(pastel) · `深海蓝`(ocean, 蓝色背景) · `暗夜霓虹`(neon, 暗色) · `果汁渐变`(juicy, 渐变)。
+- 调色板保持明亮悦目——避免油腻 / 过饱和 / 灰暗的配色。
+- **课程卡文字始终为白色**（`--*-ink: #fff`）——白色在所有主题下最清晰一致。因此卡片背景色（`--jump/--chest/--core` 及其 `-d` 色）要选择 **足够饱和/深** 的颜色以确保白色可读（避免浅色底配白字）。标题/时段/统计文字使用自适应的 `--ink`/`--sub` 变量，在海报背景上保持可读。
 
-## Export
-Uses `html2canvas` (CDN). Two buttons with **distinct colors** (not both blue):
-- `导出当前`: current theme → one PNG.
-- `导出全部`: loop through all themes, exporting one PNG each.
-- Settings: `scale: 2`, `backgroundColor: null`, capture the `#poster` element only.
-- Add class `.exporting` to `.poster` during capture to set `border-radius: 0` and remove shadow → clean **square-corner** image.
+## 导出
+使用 `html2canvas`（CDN）。两个按钮使用 **不同颜色**（非双蓝）：
+- `导出当前`：当前主题 → 导出 1 张 PNG。
+- `导出全部`：遍历所有主题，逐个导出。
+- 参数：`scale: 2`，`backgroundColor: null`，仅截取 `#poster` 元素。
+- 截取时给 `.poster` 添加 `.exporting` 类，设置 `border-radius: 0` 并移除阴影 → 干净的 **直角** 图片。
 
-## Tech notes
-- Single self-contained HTML, no build step.
-- Fonts: `Barlow Condensed` (times/numbers/stats) + `Noto Sans SC` (Chinese), via Google Fonts.
-- Use SVG icons only (no emoji). Cards have `cursor-pointer` + hover lift.
-- Poster is fixed `1080px` wide, centered on a neutral page background (no full-page color fill).
+## 技术说明
+- 单文件 HTML，无需构建。
+- 字体：`Barlow Condensed`（时间/数字/统计）+ `Noto Sans SC`（中文），通过 Google Fonts 加载。
+- 仅使用 SVG 图标（无 emoji）。卡片带 `cursor-pointer` + 悬停上浮效果。
+- 海报固定 `1080px` 宽，在中性页面背景上居中显示（无全屏色块填充）。
 
-## Full reference
-`templates/schedule.html` — the complete working file (all 8 themes, the grid, the export script). Treat it as the source of truth; edit the grid `<div class="cell slot">` blocks to place the user's classes.
+## 完整参考
+`templates/schedule.html`——完整可运行文件（全部 8 套主题、网格、导出脚本）。视为唯一真相来源；编辑网格中的 `<div class="cell slot">` 块来放置用户课程。
