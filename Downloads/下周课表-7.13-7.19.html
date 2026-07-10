@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>咬不动的果冻的课程表 · 7.13-7.19</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: #e9ecf3;
+    padding: 28px 16px 60px;
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    width: 1080px; max-width: 100%;
+    margin: 0 auto 22px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .toolbar .lab { font-size: 14px; font-weight: 700; color: #475569; margin-right: 2px; }
+  .toolbar button {
+    font-family: inherit; font-size: 14px; font-weight: 600;
+    padding: 8px 15px; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid #cbd5e1; background: #fff; color: #334155;
+    transition: all .18s ease;
+  }
+  .toolbar button:hover { border-color: #94a3b8; }
+  .toolbar button.active { background: #111827; color: #fff; border-color: #111827; }
+  .toolbar .export {
+    color: #fff; border: none;
+    display: inline-flex; align-items: center; gap: 7px; font-weight: 700;
+  }
+  .toolbar .export svg { width: 15px; height: 15px; }
+  .toolbar .export-one { margin-left: auto; background: #6741d9; }
+  .toolbar .export-one:hover { background: #5b34cf; }
+  .toolbar .export-all { background: #0ca678; }
+  .toolbar .export-all:hover { background: #099268; }
+  .toolbar .export:disabled { opacity: .55; cursor: progress; }
+
+  /* ====================================================================
+     THEME TOKENS  (default = ① 活力撞色)
+  ==================================================================== */
+  .poster {
+    --poster:#ffffff; --ink:#15182b; --sub:#64748b;
+    --badge-bg:#4c6ef5; --badge-ink:#ffffff;
+    --head-bg:#f7f8fc; --head-ink:#15182b; --head-sub:#94a3b8; --corner:#eef1f9;
+    --period-bg:#f7f8fc; --period-name:#4c6ef5; --period-span:#aab2c5;
+    --gridline:rgba(15,23,42,0.07);
+    --slot:#ffffff; --slot-wk:#fafbff;
+    --grid-radius:18px; --grid-shadow:0 18px 44px rgba(20,30,80,0.12);
+    --card-shadow:0 3px 9px rgba(0,0,0,0.10);
+    --jump:#12b886; --jump-d:#0ca678; --jump-ink:#ffffff;
+    --chest:#4c6ef5; --chest-d:#3b5bdb; --chest-ink:#ffffff;
+    --core:#fab005; --core-d:#f08c00; --core-ink:#ffffff;
+    --bolt-bg:rgba(255,255,255,0.22);
+    --stat-bg:#f7f8fc; --stat-bd:#e7eaf3; --stat-num:#4c6ef5; --stat-label:#64748b;
+
+    width: 1080px; max-width: 100%; margin: 0 auto;
+    padding: 30px; background: var(--poster);
+    border-radius: 22px; box-shadow: 0 24px 60px rgba(20,30,80,0.14);
+  }
+
+  /* ---- ② 蜜桃 (bright warm peach) ---- */
+  .poster[data-theme="peach"] {
+    --poster:#fff2ec; --ink:#5e2f24; --sub:#bb8473;
+    --badge-bg:#ff6f59; --badge-ink:#fff;
+    --head-bg:#ffe7dd; --head-ink:#6b382b; --head-sub:#d3a08e; --corner:#ffded1;
+    --period-bg:#ffe7dd; --period-name:#ff6f59; --period-span:#e0ab9b;
+    --gridline:rgba(160,80,60,0.10);
+    --slot:#fffaf8; --slot-wk:#fff3ee;
+    --grid-shadow:0 18px 44px rgba(220,110,80,0.16);
+    --jump:#16c08a; --jump-d:#07a06d; --jump-ink:#fff;
+    --chest:#7c83ff; --chest-d:#5b63f0; --chest-ink:#fff;
+    --core:#ff8a4c; --core-d:#fb6f2e; --core-ink:#fff;
+    --bolt-bg:rgba(255,255,255,0.26);
+    --stat-bg:#ffe7dd; --stat-bd:#ffd0bf; --stat-num:#ff6f59; --stat-label:#bb8473;
+  }
+
+  /* ---- ③ 清新薄荷 (bright mint) ---- */
+  .poster[data-theme="mint"] {
+    --poster:#f1fbf6; --ink:#13362c; --sub:#5f9384;
+    --badge-bg:#10b981; --badge-ink:#fff;
+    --head-bg:#e6f8ef; --head-ink:#13362c; --head-sub:#86bba8; --corner:#d8f3e6;
+    --period-bg:#e6f8ef; --period-name:#10b981; --period-span:#9fcabb;
+    --gridline:rgba(20,90,65,0.10);
+    --slot:#ffffff; --slot-wk:#f3fcf8;
+    --grid-shadow:0 18px 44px rgba(16,150,110,0.15);
+    --jump:#13c08a; --jump-d:#06a574; --jump-ink:#fff;
+    --chest:#38bdf8; --chest-d:#0ea5e9; --chest-ink:#fff;
+    --core:#ffb627; --core-d:#f59e0b; --core-ink:#fff;
+    --bolt-bg:rgba(255,255,255,0.26);
+    --stat-bg:#e6f8ef; --stat-bd:#cdeede; --stat-num:#10b981; --stat-label:#5f9384;
+  }
+
+  /* ---- ④ 樱粉 (pink background) ---- */
+  .poster[data-theme="sakura"] {
+    --poster:#ffe9f0; --ink:#5a2a44; --sub:#b07d97;
+    --badge-bg:#ff5d8f; --badge-ink:#fff;
+    --head-bg:#fff4f9; --head-ink:#6e3450; --head-sub:#c592ac; --corner:#ffdcea;
+    --period-bg:#fff4f9; --period-name:#e64980; --period-span:#cf9bb4;
+    --gridline:rgba(150,60,100,0.10);
+    --slot:#fffafc; --slot-wk:#fff2f8;
+    --grid-shadow:0 18px 44px rgba(180,60,120,0.16);
+    --jump:#34c79a; --jump-d:#22a982; --jump-ink:#fff;
+    --chest:#6c8cff; --chest-d:#5570f0; --chest-ink:#fff;
+    --core:#ff9e6b; --core-d:#fb8350; --core-ink:#fff;
+    --bolt-bg:rgba(255,255,255,0.24);
+    --stat-bg:#fff4f9; --stat-bd:#ffd0e4; --stat-num:#e64980; --stat-label:#b07d97;
+  }
+
+  /* ---- ⑤ 马卡龙 (pastel) ---- */
+  .poster[data-theme="pastel"] {
+    --poster:#fffafc; --ink:#3b2a3a; --sub:#9b8794;
+    --badge-bg:#ff8fab; --badge-ink:#5a1430;
+    --head-bg:#fff4f8; --head-ink:#5a3a4c; --head-sub:#c79bb0; --corner:#ffeaf2;
+    --period-bg:#fff4f8; --period-name:#e64980; --period-span:#d3a9bd;
+    --gridline:rgba(120,60,90,0.10);
+    --slot:#fffdfe; --slot-wk:#fff8fb;
+    --grid-shadow:0 18px 44px rgba(150,60,110,0.13);
+    --jump:#21c69b; --jump-d:#10b083; --jump-ink:#fff;
+    --chest:#6d8bff; --chest-d:#5570f0; --chest-ink:#fff;
+    --core:#ff9d5c; --core-d:#fb803e; --core-ink:#fff;
+    --bolt-bg:rgba(255,255,255,0.26);
+    --stat-bg:#fff4f8; --stat-bd:#ffd9e8; --stat-num:#e64980; --stat-label:#9b8794;
+  }
+
+  /* ---- ⑥ 深海蓝 (blue background) ---- */
+  .poster[data-theme="ocean"] {
+    --poster:#15235a; --ink:#eef2ff; --sub:#9fb0d9;
+    --badge-bg:#ffd166; --badge-ink:#1a2550;
+    --head-bg:rgba(255,255,255,0.06); --head-ink:#eef2ff; --head-sub:#8094c4; --corner:rgba(255,255,255,0.03);
+    --period-bg:rgba(255,255,255,0.06); --period-name:#9db4ff; --period-span:#6378a8;
+    --gridline:rgba(255,255,255,0.09);
+    --slot:#1a2a63; --slot-wk:#1e2f6e;
+    --grid-radius:18px; --grid-shadow:0 18px 44px rgba(0,0,0,0.34);
+    --card-shadow:0 4px 12px rgba(0,0,0,0.28);
+    --jump:#15bf8c; --jump-d:#0ca372; --jump-ink:#fff;
+    --chest:#5b8cff; --chest-d:#3f6ae8; --chest-ink:#fff;
+    --core:#ff9d3c; --core-d:#f97e1f; --core-ink:#fff;
+    --bolt-bg:rgba(255,255,255,0.22);
+    --stat-bg:rgba(255,255,255,0.08); --stat-bd:rgba(255,255,255,0.16); --stat-num:#ffd166; --stat-label:#b9c6e8;
+  }
+  .poster[data-theme="ocean"] { background: linear-gradient(160deg,#1b2c66 0%,#101d49 100%); }
+
+  /* ---- ⑦ 暗夜霓虹 (dark) ---- */
+  .poster[data-theme="neon"] {
+    --poster:#14161f; --ink:#f1f3ff; --sub:#8b93b3;
+    --badge-bg:#7c5cff; --badge-ink:#fff;
+    --head-bg:#1b1e2b; --head-ink:#f1f3ff; --head-sub:#6b7494; --corner:#1b1e2b;
+    --period-bg:#1b1e2b; --period-name:#a78bff; --period-span:#5a6385;
+    --gridline:rgba(255,255,255,0.07);
+    --slot:#181b27; --slot-wk:#1c1f2d;
+    --grid-radius:18px; --grid-shadow:0 18px 44px rgba(0,0,0,0.5);
+    --card-shadow:0 4px 14px rgba(0,0,0,0.4);
+    --jump:#13b88f; --jump-d:#0a9b73; --jump-ink:#fff;
+    --chest:#5b8cff; --chest-d:#4263eb; --chest-ink:#fff;
+    --core:#fb8c2e; --core-d:#f76707; --core-ink:#fff;
+    --bolt-bg:rgba(255,255,255,0.20);
+    --stat-bg:#1b1e2b; --stat-bd:rgba(255,255,255,0.10); --stat-num:#a78bff; --stat-label:#8b93b3;
+  }
+  .poster[data-theme="neon"] { background:#14161f; }
+
+  /* ---- ⑧ 果汁渐变 (gradient) ---- */
+  .poster[data-theme="juicy"] {
+    --poster:#fff; --ink:#ffffff; --sub:rgba(255,255,255,0.85);
+    --badge-bg:#ffffff; --badge-ink:#e8366d;
+    --head-bg:#fbf7ff; --head-ink:#2a1840; --head-sub:#9b86b8; --corner:#f3ecff;
+    --period-bg:#fbf7ff; --period-name:#b5179e; --period-span:#b9a6cc;
+    --gridline:rgba(60,20,80,0.08);
+    --slot:#ffffff; --slot-wk:#fdfaff;
+    --grid-shadow:0 22px 50px rgba(120,20,90,0.28);
+    --jump:#06d6a0; --jump-d:#04b389; --jump-ink:#ffffff;
+    --chest:#7c4dff; --chest-d:#651fff; --chest-ink:#ffffff;
+    --core:#ff7b54; --core-d:#ff5722; --core-ink:#ffffff;
+    --bolt-bg:rgba(255,255,255,0.24);
+    --stat-bg:rgba(255,255,255,0.18); --stat-bd:rgba(255,255,255,0.34); --stat-num:#ffffff; --stat-label:rgba(255,255,255,0.92);
+  }
+  .poster[data-theme="juicy"] { background: linear-gradient(135deg,#ff8a3c 0%,#f5377f 48%,#8b3cff 100%); }
+
+  /* export = square corners */
+  .poster.exporting { border-radius: 0 !important; box-shadow: none !important; }
+  .poster.exporting .grid { border-radius: 0 !important; }
+
+  /* ====================================================================
+     LAYOUT
+  ==================================================================== */
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+  .header-left { display: flex; align-items: center; gap: 18px; }
+  .avatar {
+    width: 74px; height: 74px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(140deg, #ffd54a, #ff8a3c);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.18), inset 0 0 0 4px rgba(255,255,255,0.4);
+  }
+  .avatar svg { width: 40px; height: 40px; color: #7a2e00; }
+
+  .title-wrap { display: flex; flex-direction: column; gap: 9px; }
+  .title-row { display: flex; align-items: center; gap: 14px; }
+  .title { font-size: 36px; font-weight: 900; color: var(--ink); letter-spacing: 0.5px; line-height: 1; }
+  .date-badge {
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 22px;
+    color: var(--badge-ink); background: var(--badge-bg); padding: 5px 15px;
+    border-radius: 999px; line-height: 1; box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+  }
+  .subtitle { font-size: 14px; font-weight: 600; color: var(--sub); letter-spacing: 2px; }
+
+  .stats { display: flex; gap: 10px; flex-shrink: 0; }
+  .stat {
+    background: var(--stat-bg); border: 1px solid var(--stat-bd);
+    border-radius: 14px; padding: 11px 20px 9px; text-align: center; min-width: 80px;
+  }
+  .stat .num { font-family: "Barlow Condensed", sans-serif; font-size: 32px; font-weight: 800; color: var(--stat-num); line-height: 1; }
+  .stat .lbl { font-size: 12px; font-weight: 600; color: var(--stat-label); margin-top: 5px; letter-spacing: 1px; }
+
+  .legend { display: flex; gap: 22px; align-items: center; margin: 0 0 14px 2px; }
+  .legend .item { display: flex; align-items: center; gap: 8px; }
+  .legend .dot { width: 14px; height: 14px; border-radius: 5px; }
+  .legend .label { color: var(--sub); font-size: 14px; font-weight: 600; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 96px repeat(7, 1fr);
+    grid-template-rows: auto;
+    grid-auto-rows: 102px;
+    gap: 1px;
+    background: var(--gridline);
+    border-radius: var(--grid-radius); overflow: hidden;
+    box-shadow: var(--grid-shadow);
+  }
+  .cell { background: var(--slot); }
+
+  .col-head { padding: 15px 6px; text-align: center; background: var(--head-bg); }
+  .col-head .wk { font-size: 17px; font-weight: 700; color: var(--head-ink); line-height: 1.1; }
+  .col-head .dt {
+    font-family: "Barlow Condensed", sans-serif; font-size: 14px; font-weight: 600;
+    color: var(--head-sub); margin-top: 3px; letter-spacing: 0.5px;
+  }
+  .corner { background: var(--corner); }
+  .col-head.weekend .wk { color: var(--period-name); }
+
+  .period {
+    grid-column: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; background: var(--period-bg); padding: 14px 4px;
+  }
+  .period.span2 { grid-row: span 2; }
+  .period .name { font-size: 17px; font-weight: 800; color: var(--period-name); letter-spacing: 1px; }
+  .period .span { font-family: "Barlow Condensed", sans-serif; font-size: 12px; font-weight: 600; color: var(--period-span); text-align:center; line-height:1.25; }
+
+  .slot { padding: 9px; display: flex; flex-direction: column; background: var(--slot); }
+  .slot.weekend { background: var(--slot-wk); }
+
+  /* ---- equal-height class card ---- */
+  .klass {
+    height: 84px; border-radius: 12px; padding: 9px 11px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--card-shadow); overflow: hidden;
+    cursor: pointer; transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .klass:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(0,0,0,0.22); }
+  .klass.jump  { background: linear-gradient(150deg, var(--jump),  var(--jump-d));  color: var(--jump-ink); }
+  .klass.chest { background: linear-gradient(150deg, var(--chest), var(--chest-d)); color: var(--chest-ink); }
+  .klass.core  { background: linear-gradient(150deg, var(--core),  var(--core-d));  color: var(--core-ink); }
+
+  .klass .time { font-family: "Barlow Condensed", "Barlow", sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.4px; line-height: 1; }
+  .klass .name { font-size: 16px; font-weight: 800; line-height: 1.1; letter-spacing: 0.3px; }
+  .klass .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; }
+  .klass .loc {
+    font-size: 11px; font-weight: 500; line-height: 1.2; opacity: 0.9; flex: 1;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .bolt {
+    width: 21px; height: 21px; border-radius: 50%; flex-shrink: 0;
+    background: var(--bolt-bg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bolt svg { width: 12px; height: 12px; }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="lab">配色</span>
+    <button data-go="candy" class="active">活力撞色</button>
+    <button data-go="peach">蜜桃</button>
+    <button data-go="mint">清新薄荷</button>
+    <button data-go="sakura">樱粉</button>
+    <button data-go="pastel">马卡龙</button>
+    <button data-go="ocean">深海蓝</button>
+    <button data-go="neon">暗夜霓虹</button>
+    <button data-go="juicy">果汁渐变</button>
+    <button class="export export-one" id="exportOne">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      导出当前
+    </button>
+    <button class="export export-all" id="exportAll">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      导出全部（8 张）
+    </button>
+  </div>
+
+  <div class="poster" id="poster" data-theme="candy">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <div class="avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>
+          </svg>
+        </div>
+        <div class="title-wrap">
+          <div class="title-row">
+            <div class="title">咬不动的果冻的课程表</div>
+            <div class="date-badge">7.13 - 7.19</div>
+          </div>
+          <div class="subtitle">WEEKLY&nbsp;&nbsp;TRAINING&nbsp;&nbsp;SCHEDULE</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num">5</div><div class="lbl">节课</div></div>
+        <div class="stat"><div class="num">2</div><div class="lbl">门店</div></div>
+        <div class="stat"><div class="num">2</div><div class="lbl">课程</div></div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--jump)"></span><span class="label">燃动蹦床 Jumper</span></div>
+      <div class="item"><span class="dot" style="background:var(--chest)"></span><span class="label">胸背塑形 UPPER SCALER</span></div>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid">
+      <div class="cell corner col-head"></div>
+      <div class="cell col-head" data-date="2026-07-13"><div class="wk">星期一</div><div class="dt">07月13日</div></div>
+      <div class="cell col-head" data-date="2026-07-14"><div class="wk">星期二</div><div class="dt">07月14日</div></div>
+      <div class="cell col-head" data-date="2026-07-15"><div class="wk">星期三</div><div class="dt">07月15日</div></div>
+      <div class="cell col-head" data-date="2026-07-16"><div class="wk">星期四</div><div class="dt">07月16日</div></div>
+      <div class="cell col-head" data-date="2026-07-17"><div class="wk">星期五</div><div class="dt">07月17日</div></div>
+      <div class="cell col-head" data-date="2026-07-18"><div class="wk">星期六</div><div class="dt">07月18日</div></div>
+      <div class="cell col-head" data-date="2026-07-19"><div class="wk">星期日</div><div class="dt">07月19日</div></div>
+
+      <!-- 上午 (1 行) -->
+      <div class="cell period"><div class="name">上午</div><div class="span">07:00<br>12:00</div></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+
+      <!-- 中午 (2 行)：周日最多 2 节 -->
+      <div class="cell period span2"><div class="name">中午</div><div class="span">12:00<br>14:00</div></div>
+      <!-- 行1：较早 -->
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot">
+        <div class="klass jump">
+          <div class="time">12:10-12:55</div>
+          <div class="name">燃动蹦床</div>
+          <div class="foot"><div class="loc">北京小营珠宝城店</div>
+            <div class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></div></div>
+        </div>
+      </div>
+      <div class="cell slot"></div>
+      <div class="cell slot">
+        <div class="klass chest">
+          <div class="time">11:40-12:25</div>
+          <div class="name">胸背塑形</div>
+          <div class="foot"><div class="loc">第五大道亚运村图书大厦精品馆</div>
+            <div class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></div></div>
+        </div>
+      </div>
+      <!-- 行2：较晚 -->
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot">
+        <div class="klass jump">
+          <div class="time">12:35-13:20</div>
+          <div class="name">燃动蹦床</div>
+          <div class="foot"><div class="loc">第五大道亚运村图书大厦精品馆</div>
+            <div class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></div></div>
+        </div>
+      </div>
+
+      <!-- 晚上 (2 行)：周日 2 节，较早上行、较晚下行 -->
+      <div class="cell period span2"><div class="name">晚上</div><div class="span">18:00<br>22:00</div></div>
+      <!-- 行1：较早 (18:30) -->
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot">
+        <div class="klass chest">
+          <div class="time">18:30-19:15</div>
+          <div class="name">胸背塑形</div>
+          <div class="foot"><div class="loc">北京小营珠宝城店</div>
+            <div class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></div></div>
+        </div>
+      </div>
+      <!-- 行2：较晚 (19:25) -->
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot"></div>
+      <div class="cell slot">
+        <div class="klass jump">
+          <div class="time">19:25-20:10</div>
+          <div class="name">燃动蹦床</div>
+          <div class="foot"><div class="loc">北京小营珠宝城店</div>
+            <div class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
